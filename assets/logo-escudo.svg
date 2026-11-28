@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-linejoin="round">
+  <!-- Escudo -->
+  <path d="M8 14 C8 9 11 7 16 7 C40 4 80 4 104 7 C109 7 112 9 112 14 V78 C112 100 90 118 60 134 C30 118 8 100 8 78 Z" stroke-width="4"/>
+  <!-- Coroa: losango + 3 círculos -->
+  <path d="M60 22 L64 26 L60 30 L56 26 Z" fill="currentColor" stroke="none"/>
+  <ellipse cx="46" cy="38" rx="5" ry="4" stroke-width="2.6"/>
+  <ellipse cx="60" cy="38" rx="5" ry="4" stroke-width="2.6"/>
+  <ellipse cx="74" cy="38" rx="5" ry="4" stroke-width="2.6"/>
+  <!-- H com linha dupla -->
+  <path d="M34 50 H50 V72 H70 V50 H86 V112 H70 V88 H50 V112 H34 Z" stroke-width="3.2"/>
+  <path d="M40 56 H44 V78 H76 V56 H80 V106 H76 V82 H44 V106 H40 Z" stroke-width="2"/>
+</svg>

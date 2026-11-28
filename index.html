@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Roleta Havanna</title>
+  <meta name="description" content="Gire a roleta e ganhe um prêmio Havanna — Plaza Shopping Itu." />
+  <meta name="theme-color" content="#9fd3cf" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Roleta Havanna" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Símbolo do escudo Havanna, reutilizado no topo e no centro da roleta -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="escudo" viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-linejoin="round">
+      <path d="M8 14 C8 9 11 7 16 7 C40 4 80 4 104 7 C109 7 112 9 112 14 V78 C112 100 90 118 60 134 C30 118 8 100 8 78 Z" stroke-width="4"/>
+      <path d="M60 22 L64 26 L60 30 L56 26 Z" fill="currentColor" stroke="none"/>
+      <ellipse cx="46" cy="38" rx="5" ry="4" stroke-width="2.6"/>
+      <ellipse cx="60" cy="38" rx="5" ry="4" stroke-width="2.6"/>
+      <ellipse cx="74" cy="38" rx="5" ry="4" stroke-width="2.6"/>
+      <path d="M34 50 H50 V72 H70 V50 H86 V112 H70 V88 H50 V112 H34 Z" stroke-width="3.2"/>
+      <path d="M40 56 H44 V78 H76 V56 H80 V106 H76 V82 H44 V106 H40 Z" stroke-width="2"/>
+    </symbol>
+  </svg>
+
+  <main class="app">
+    <header class="brand" id="brand">
+      <h1 class="wordmark" aria-label="Havanna">HAVANNA</h1>
+      <svg class="brand-escudo" aria-hidden="true"><use href="#escudo"/></svg>
+      <p class="tagline">Gire a roleta e ganhe um mimo <span class="script">muuuito</span> gostoso!</p>
+    </header>
+
+    <section class="wheel-area" aria-label="Roleta de prêmios">
+      <div class="wheel-wrap" id="wheelWrap">
+        <div class="pointer" id="pointer" aria-hidden="true">
+          <svg viewBox="0 0 40 52"><path d="M20 50 L4 14 A17 17 0 1 1 36 14 Z"/><circle cx="20" cy="17" r="6"/></svg>
+        </div>
+        <svg class="wheel" id="wheel" viewBox="-200 -200 400 400" role="img" aria-label="Roleta com Café Espresso, Copo Pibe e Cappuccino Havanna"></svg>
+        <button class="hub" id="hub" type="button" aria-label="Girar a roleta">
+          <svg aria-hidden="true"><use href="#escudo"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="spin-btn" id="spinBtn" type="button">Girar!</button>
+      <ul class="legend" aria-label="Prêmios">
+        <li><i class="dot dot-espresso"></i>Café Espresso</li>
+        <li><i class="dot dot-pibe"></i>Copo Pibe</li>
+        <li><i class="dot dot-cappuccino"></i>Cappuccino Havanna</li>
+      </ul>
+    </div>
+
+    <footer class="foot">
+      Válido somente na unidade <strong>Havanna Plaza Shopping Itu</strong>.<br />
+      Imagens meramente ilustrativas.
+    </footer>
+  </main>
+
+  <!-- Resultado -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="resTitle" hidden>
+    <div class="modal-card" id="modalCard">
+      <p class="res-kicker">Parabéns!</p>
+      <h2 class="res-title" id="resTitle">Você ganhou um <span id="resPrize"></span></h2>
+      <div class="voucher">
+        <img id="resImg" alt="" />
+      </div>
+      <p class="res-note">Retire seu voucher com nossa equipe e apresente no pagamento.</p>
+      <button class="spin-btn small" id="againBtn" type="button">Nova rodada</button>
+    </div>
+  </div>
+
+  <!-- Painel da equipe (toque 5x no logo) -->
+  <div class="modal" id="staff" role="dialog" aria-modal="true" aria-labelledby="staffTitle" hidden>
+    <div class="modal-card staff-card">
+      <h2 id="staffTitle">Painel da equipe</h2>
+      <p class="muted">Contagem de prêmios sorteados neste aparelho.</p>
+      <table class="stats" id="statsTable"></table>
+      <div class="staff-actions">
+        <button type="button" class="ghost" id="resetStats">Zerar contagem</button>
+        <button type="button" class="spin-btn small" id="closeStaff">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <script src="app.js"></script>
+</body>
+</html>
