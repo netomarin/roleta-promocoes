@@ -12,11 +12,13 @@ Não precisa de build, servidor nem banco de dados: são só arquivos HTML, CSS 
 
 ## Hospedar
 
-### Opção 1 — GitHub Pages (automático)
-1. Faça o merge deste código na branch `main`.
-2. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. A cada push na `main`, o workflow `.github/workflows/pages.yml` publica o site.
-   O endereço aparece na aba **Actions** / em **Settings → Pages**.
+### Opção 1 — GitHub Pages (em uso)
+Site publicado em **https://netomarin.github.io/roleta-promocoes/**, a partir da branch `gh-pages`
+(Settings → Pages → Deploy from a branch → `gh-pages` / root).
+Para atualizar o site, envie as alterações para a branch `gh-pages`:
+```bash
+git push origin main:gh-pages
+```
 
 ### Opção 2 — Netlify (arrastar e soltar)
 Acesse https://app.netlify.com/drop e arraste a pasta do projeto.
