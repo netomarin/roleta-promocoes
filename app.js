@@ -4,7 +4,7 @@
    Para ajustar prêmios / chances, edite apenas o objeto CONFIG.
    ========================================================= */
 const CONFIG = {
-  // weight = proporção de saída. 10:5:1 => Espresso 62,5% | Cappuccino 31,25% | Pibe 6,25%
+  // weight = proporção de saída. 10:5:2 => Espresso 58,8% | Cappuccino 29,4% | Pibe 11,8%
   prizes: [
     {
       id: "espresso",
@@ -31,17 +31,17 @@ const CONFIG = {
       name: "Copo Pibe",
       label: "PIBE",
       sub: "Helado",
-      weight: 1,
+      weight: 2,
       colors: ["#9fd3cf"],
       text: "#4a3229",
       img: "assets/voucher-pibe.jpg",
     }
   ],
   // Quantas vezes o conjunto de proporções se repete na roleta.
-  // 1 => 10 + 5 + 1 = 16 fatias.
+  // 1 => 10 + 5 + 2 = 17 fatias.
   repeat: 1,
   // Urna: os prêmios saem "sem reposição" de um ciclo com weight × cycleRepeat bilhetes.
-  // 1 => a cada 16 giros saem exatamente 10 Espresso, 5 Cappuccino e 1 Pibe.
+  // 1 => a cada 17 giros saem exatamente 10 Espresso, 5 Cappuccino e 2 Pibe.
   cycleRepeat: 1,
   spinMs: 5600,
   minTurns: 6,

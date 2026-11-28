@@ -4,9 +4,9 @@ App web estático, feito para celular, de uma roleta de prêmios.
 
 | Prêmio              | Proporção | Chance  | Fatias na roleta |
 |---------------------|-----------|---------|------------------|
-| Café Espresso       | 10        | 62,5%   | 10               |
-| Cappuccino Havanna  | 5         | 31,25%  | 5                |
-| Copo Pibe           | 1         | 6,25%   | 1                |
+| Café Espresso       | 10        | 58,8%   | 10               |
+| Cappuccino Havanna  | 5         | 29,4%   | 5                |
+| Copo Pibe           | 2         | 11,8%   | 2                |
 
 Não precisa de build, servidor nem banco de dados: são só arquivos HTML, CSS e JS.
 
@@ -34,16 +34,16 @@ python3 -m http.server 8000
 
 ## Personalizar
 Tudo fica no objeto `CONFIG`, no topo do `app.js`:
-- `weight` — proporção de cada prêmio (atual 10:5:1).
-- `repeat` — quantas vezes o conjunto se repete na roleta (1 → 16 fatias).
+- `weight` — proporção de cada prêmio (atual 10:5:2).
+- `repeat` — quantas vezes o conjunto se repete na roleta (1 → 17 fatias).
 - `name`, `label`, `colors`, `img` — textos, cores e imagem do voucher.
 
 As imagens dos vouchers ficam em `assets/`. Depois de alterar arquivos, aumente a versão
 `CACHE` em `sw.js` para os celulares baixarem a versão nova.
 
 ## Como a proporção é garantida
-Os prêmios saem de uma **urna sem reposição**: a cada ciclo de 16 giros saem exatamente
-10 Café Espresso, 5 Cappuccino Havanna e 1 Copo Pibe, em ordem embaralhada. Quando o ciclo
+Os prêmios saem de uma **urna sem reposição**: a cada ciclo de 17 giros saem exatamente
+10 Café Espresso, 5 Cappuccino Havanna e 2 Copo Pibe, em ordem embaralhada. Quando o ciclo
 acaba, outro é embaralhado. O estado fica salvo no `localStorage` do navegador, então
 recarregar a página, fechar o navegador ou desligar o celular não reinicia o ciclo.
 Se a página for recarregada no meio de um giro, o prêmio já sorteado é exibido.
