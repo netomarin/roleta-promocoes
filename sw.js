@@ -1,6 +1,6 @@
 // Cache simples para a roleta funcionar mesmo com Wi-Fi instável.
 // Ao alterar arquivos, aumente a versão abaixo para forçar a atualização.
-const CACHE = "roleta-havanna-v1";
+const CACHE = "roleta-havanna-v2";
 const FILES = [
   "./", "index.html", "style.css", "app.js", "manifest.webmanifest",
   "assets/icon.svg", "assets/icon-192.png", "assets/icon-512.png",

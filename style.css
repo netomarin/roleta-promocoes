@@ -118,7 +118,7 @@ body {
   z-index: 3;
   filter: drop-shadow(0 3px 3px rgba(0,0,0,.3));
 }
-.pointer svg { display: block; width: 100%; transform: rotate(180deg); }
+.pointer svg { display: block; width: 100%; }
 .pointer path { fill: var(--red); stroke: var(--paper); stroke-width: 3; }
 .pointer circle { fill: var(--paper); }
 .pointer.tick { animation: tick .12s ease-out; }
