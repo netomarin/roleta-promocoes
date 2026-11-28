@@ -4,9 +4,9 @@ App web estático, feito para celular, de uma roleta de prêmios.
 
 | Prêmio              | Proporção | Chance  | Fatias na roleta |
 |---------------------|-----------|---------|------------------|
-| Café Espresso       | 5         | 55,6%   | 10               |
-| Copo Pibe           | 3         | 33,3%   | 6                |
-| Cappuccino Havanna  | 1         | 11,1%   | 2                |
+| Café Espresso       | 10        | 62,5%   | 10               |
+| Cappuccino Havanna  | 5         | 31,25%  | 5                |
+| Copo Pibe           | 1         | 6,25%   | 1                |
 
 Não precisa de build, servidor nem banco de dados: são só arquivos HTML, CSS e JS.
 
@@ -34,8 +34,8 @@ python3 -m http.server 8000
 
 ## Personalizar
 Tudo fica no objeto `CONFIG`, no topo do `app.js`:
-- `weight` — proporção de cada prêmio (atual 5:3:1).
-- `repeat` — quantas vezes o conjunto se repete na roleta (2 → 18 fatias).
+- `weight` — proporção de cada prêmio (atual 10:5:1).
+- `repeat` — quantas vezes o conjunto se repete na roleta (1 → 16 fatias).
 - `name`, `label`, `colors`, `img` — textos, cores e imagem do voucher.
 
 As imagens dos vouchers ficam em `assets/`. Depois de alterar arquivos, aumente a versão

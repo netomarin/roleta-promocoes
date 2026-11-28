@@ -4,42 +4,42 @@
    Para ajustar prêmios / chances, edite apenas o objeto CONFIG.
    ========================================================= */
 const CONFIG = {
-  // weight = proporção de saída. 5:3:1 => Espresso 55,6% | Pibe 33,3% | Cappuccino 11,1%
+  // weight = proporção de saída. 10:5:1 => Espresso 62,5% | Cappuccino 31,25% | Pibe 6,25%
   prizes: [
     {
       id: "espresso",
       name: "Café Espresso",
       label: "ESPRESSO",
       sub: "Café",
-      weight: 5,
+      weight: 10,
       colors: ["#e9b54c", "#f4d58f"], // alterna tons para fatias vizinhas
       text: "#4a3229",
       img: "assets/voucher-espresso.jpg",
-    },
-    {
-      id: "pibe",
-      name: "Copo Pibe",
-      label: "PIBE",
-      sub: "Helado",
-      weight: 3,
-      colors: ["#9fd3cf", "#c6e6e3"],
-      text: "#4a3229",
-      img: "assets/voucher-pibe.jpg",
     },
     {
       id: "cappuccino",
       name: "Cappuccino Havanna",
       label: "CAPPUCCINO",
       sub: "Havanna",
-      weight: 1,
-      colors: ["#c8473f"],
+      weight: 5,
+      colors: ["#c8473f", "#d9625a"],
       text: "#fbf8f2",
       img: "assets/voucher-cappuccino.jpg",
     },
+    {
+      id: "pibe",
+      name: "Copo Pibe",
+      label: "PIBE",
+      sub: "Helado",
+      weight: 1,
+      colors: ["#9fd3cf"],
+      text: "#4a3229",
+      img: "assets/voucher-pibe.jpg",
+    }
   ],
   // Quantas vezes o conjunto de proporções se repete na roleta.
-  // 2 => 10 + 6 + 2 = 18 fatias.
-  repeat: 2,
+  // 1 => 10 + 5 + 1 = 16 fatias.
+  repeat: 1,
   spinMs: 5600,
   minTurns: 6,
   maxTurns: 8,
@@ -80,6 +80,7 @@ function buildSlices() {
 }
 
 const slices = buildSlices();
+const RAREST = Math.min(...CONFIG.prizes.map((p) => p.weight));
 const N = slices.length;
 const SLICE = 360 / N;
 
@@ -131,11 +132,11 @@ function drawWheel() {
     sub.textContent = s.prize.sub.toUpperCase();
     tg.appendChild(sub);
 
-    if (s.prize.id === "cappuccino") {
+    if (s.prize.weight === RAREST) {
       // estrelinha para destacar o prêmio raro
       const star = document.createElementNS(SVGNS, "path");
       star.setAttribute("d", starPath(70, 0, 7, 3));
-      star.setAttribute("fill", "#f4d58f");
+      star.setAttribute("fill", s.prize.id === "cappuccino" ? "#f4d58f" : "#c8473f");
       tg.appendChild(star);
     }
     g.appendChild(tg);
