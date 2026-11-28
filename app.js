@@ -40,6 +40,9 @@ const CONFIG = {
   // Quantas vezes o conjunto de proporções se repete na roleta.
   // 1 => 10 + 5 + 1 = 16 fatias.
   repeat: 1,
+  // Urna: os prêmios saem "sem reposição" de um ciclo com weight × cycleRepeat bilhetes.
+  // 1 => a cada 16 giros saem exatamente 10 Espresso, 5 Cappuccino e 1 Pibe.
+  cycleRepeat: 1,
   spinMs: 5600,
   minTurns: 6,
   maxTurns: 8,
@@ -212,13 +215,58 @@ let rotation = 0;
 let spinning = false;
 const pointer = $("pointer");
 
-function pickPrize() {
-  const total = CONFIG.prizes.reduce((s, p) => s + p.weight, 0);
-  let r = rand() * total;
-  for (const p of CONFIG.prizes) {
-    if ((r -= p.weight) < 0) return p;
+/* ---------- Urna de prêmios (salva no aparelho) ----------
+   Em vez de sortear cada giro de forma independente, monta-se um ciclo
+   embaralhado com a quantidade exata de cada prêmio. Cada giro retira um
+   bilhete. Quando o ciclo acaba, um novo é embaralhado. Assim a proporção é
+   cumprida à risca e o prêmio raro sempre sai dentro de cada ciclo.
+   O estado fica no localStorage: recarregar a página ou fechar o navegador
+   não reinicia o ciclo. */
+const URN_KEY = "havanna-roleta-urna";
+const PENDING_KEY = "havanna-roleta-pendente";
+const URN_SIG = CONFIG.prizes.map((p) => p.id + ":" + p.weight).join(",") + "x" + CONFIG.cycleRepeat;
+let memUrn = null; // reserva, caso o localStorage esteja indisponível
+
+function store(key, val) {
+  try {
+    if (val === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(val));
+    return true;
+  } catch { return false; }
+}
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+}
+
+function newCycle() {
+  const items = [];
+  CONFIG.prizes.forEach((p) => {
+    for (let i = 0; i < p.weight * CONFIG.cycleRepeat; i++) items.push(p.id);
+  });
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
   }
-  return CONFIG.prizes[0];
+  return { sig: URN_SIG, items, cycle: 1, size: items.length };
+}
+
+function getUrn() {
+  const u = load(URN_KEY) || memUrn;
+  if (u && u.sig === URN_SIG && Array.isArray(u.items)) return u;
+  return newCycle();
+}
+
+function pickPrize() {
+  let urn = getUrn();
+  if (!urn.items.length) {
+    const next = newCycle();
+    next.cycle = (urn.cycle || 0) + 1;
+    urn = next;
+  }
+  const id = urn.items.pop();
+  memUrn = urn;
+  store(URN_KEY, urn); // grava antes de girar: recarregar não "re-sorteia"
+  return CONFIG.prizes.find((p) => p.id === id) || CONFIG.prizes[0];
 }
 
 function setRotation(deg) {
@@ -234,6 +282,8 @@ function spin() {
   $("spinBtn").disabled = true;
 
   const prize = pickPrize();
+  record(prize.id);
+  store(PENDING_KEY, { id: prize.id, ts: Date.now() });
   const options = slices.filter((s) => s.prize.id === prize.id);
   const target = options[Math.floor(rand() * options.length)];
   const jitter = (rand() - 0.5) * SLICE * 0.7; // não para exatamente no centro
@@ -276,7 +326,7 @@ function spin() {
 
 /* ---------- Resultado ---------- */
 function showResult(prize) {
-  record(prize.id);
+  store(PENDING_KEY, null);
   $("resPrize").textContent = prize.name;
   const img = $("resImg");
   img.src = prize.img;
@@ -339,27 +389,35 @@ function confetti() {
 }
 
 /* ---------- Contagem (painel da equipe) ---------- */
-const STORE_KEY = "havanna-roleta-stats";
-function loadStats() {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; }
-}
+const STATS_KEY = "havanna-roleta-stats-v2"; // { "AAAA-MM-DD": { espresso: n, ... } }
+const today = () => new Date().toLocaleDateString("sv-SE"); // AAAA-MM-DD no fuso local
+function loadStats() { return load(STATS_KEY) || {}; }
 function record(id) {
   const s = loadStats();
-  s[id] = (s[id] || 0) + 1;
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch {}
+  const d = (s[today()] = s[today()] || {});
+  d[id] = (d[id] || 0) + 1;
+  store(STATS_KEY, s);
 }
 function renderStats() {
   const s = loadStats();
-  const total = CONFIG.prizes.reduce((a, p) => a + (s[p.id] || 0), 0);
-  const wTotal = CONFIG.prizes.reduce((a, p) => a + p.weight, 0);
-  let html = "<tr><th>Prêmio</th><th>Qtd.</th><th>Real</th><th>Esperado</th></tr>";
+  const day = s[today()] || {};
+  const all = {};
+  Object.values(s).forEach((d) => Object.entries(d).forEach(([k, n]) => (all[k] = (all[k] || 0) + n)));
+  const sum = (o) => CONFIG.prizes.reduce((a, p) => a + (o[p.id] || 0), 0);
+  const urn = getUrn();
+  const left = {};
+  urn.items.forEach((id) => (left[id] = (left[id] || 0) + 1));
+
+  let html = "<tr><th>Prêmio</th><th>Hoje</th><th>Total</th><th>Faltam</th></tr>";
   CONFIG.prizes.forEach((p) => {
-    const n = s[p.id] || 0;
-    const pct = total ? ((n / total) * 100).toFixed(1) + "%" : "—";
-    html += `<tr><td>${p.name}</td><td>${n}</td><td>${pct}</td><td>${((p.weight / wTotal) * 100).toFixed(1)}%</td></tr>`;
+    html += `<tr><td>${p.name}</td><td>${day[p.id] || 0}</td><td>${all[p.id] || 0}</td><td>${left[p.id] || 0}</td></tr>`;
   });
-  html += `<tr class="total"><td>Total</td><td>${total}</td><td></td><td></td></tr>`;
+  html += `<tr class="total"><td>Total</td><td>${sum(day)}</td><td>${sum(all)}</td><td>${urn.items.length}</td></tr>`;
   $("statsTable").innerHTML = html;
+  $("cycleInfo").textContent =
+    `Ciclo nº ${urn.cycle || 1}: ${urn.size - urn.items.length} de ${urn.size} giros feitos. ` +
+    `A cada ${urn.size} giros saem exatamente ` +
+    CONFIG.prizes.map((p) => `${p.weight * CONFIG.cycleRepeat} ${p.name}`).join(", ") + ".";
 }
 
 let taps = 0;
@@ -377,7 +435,17 @@ $("brand").addEventListener("click", () => {
 $("closeStaff").addEventListener("click", () => ($("staff").hidden = true));
 $("resetStats").addEventListener("click", () => {
   if (confirm("Zerar a contagem de prêmios deste aparelho?")) {
-    try { localStorage.removeItem(STORE_KEY); } catch {}
+    store(STATS_KEY, null);
+    renderStats();
+  }
+});
+$("resetCycle").addEventListener("click", () => {
+  if (confirm("Descartar o ciclo atual e embaralhar um novo?")) {
+    const u = getUrn();
+    const next = newCycle();
+    next.cycle = (u.cycle || 0) + 1;
+    memUrn = next;
+    store(URN_KEY, next);
     renderStats();
   }
 });
@@ -387,6 +455,20 @@ $("spinBtn").addEventListener("click", spin);
 $("hub").addEventListener("click", spin);
 $("wheel").addEventListener("click", spin);
 $("againBtn").addEventListener("click", closeResult);
+
+// Se a página foi recarregada no meio de um giro, mostra o prêmio já sorteado
+// (evita "girar de novo" atualizando a página).
+const pending = load(PENDING_KEY);
+if (pending && Date.now() - pending.ts < 15 * 60 * 1000) {
+  const p = CONFIG.prizes.find((x) => x.id === pending.id);
+  if (p) {
+    const target = slices.find((s) => s.prize.id === p.id);
+    rotation = -(target.index * SLICE + SLICE / 2);
+    setRotation(rotation);
+    $("spinBtn").disabled = true;
+    setTimeout(() => showResult(p), 300);
+  }
+} else store(PENDING_KEY, null);
 
 // pré-carrega as imagens dos vouchers
 CONFIG.prizes.forEach((p) => { const i = new Image(); i.src = p.img; });

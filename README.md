@@ -41,10 +41,22 @@ Tudo fica no objeto `CONFIG`, no topo do `app.js`:
 As imagens dos vouchers ficam em `assets/`. Depois de alterar arquivos, aumente a versão
 `CACHE` em `sw.js` para os celulares baixarem a versão nova.
 
+## Como a proporção é garantida
+Os prêmios saem de uma **urna sem reposição**: a cada ciclo de 16 giros saem exatamente
+10 Café Espresso, 5 Cappuccino Havanna e 1 Copo Pibe, em ordem embaralhada. Quando o ciclo
+acaba, outro é embaralhado. O estado fica salvo no `localStorage` do navegador, então
+recarregar a página, fechar o navegador ou desligar o celular não reinicia o ciclo.
+Se a página for recarregada no meio de um giro, o prêmio já sorteado é exibido.
+
+Limites: a urna é **por aparelho e por navegador**. Use sempre o mesmo celular/navegador na
+loja; limpar os dados do site ou usar aba anônima começa um ciclo novo. Para ciclos maiores
+(menos previsíveis), aumente `cycleRepeat` no `CONFIG`.
+
 ## Uso na loja
 - Toque em **Girar!**, no centro ou na própria roleta.
 - O resultado mostra o voucher correspondente para a equipe entregar o físico.
 - **Painel da equipe:** toque 5 vezes rápido no logo do topo para ver quantos prêmios de
-  cada tipo já saíram naquele aparelho (e zerar a contagem).
+  cada tipo saíram hoje e no total, quantos faltam no ciclo atual, zerar a contagem ou
+  embaralhar um ciclo novo.
 - No celular, use "Adicionar à tela inicial" para abrir em tela cheia. Depois do primeiro
   acesso, funciona mesmo sem internet.
